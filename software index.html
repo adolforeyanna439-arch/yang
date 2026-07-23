@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Chapter III: Mastery Quest</title>
+    <style>
+        :root {
+            --primary: #003366;
+            --primary-light: #4a7bb0;
+            --secondary: #008080;
+            --accent: #ff9900;
+            --bg: #f4f6f8;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --correct: #28a745;
+            --wrong: #dc3545;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 20px;
+            background: var(--card-bg);
+            padding: 15px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+            justify-content: space-around;
+        }
+
+        .stat-box {
+            text-align: center;
+        }
+
+        .stat-box .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-box .label {
+            font-size: 0.85rem;
+            color: #777;
+            text-transform: uppercase;
+        }
+
+        .game-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #777;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Quiz Styling */
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media(min-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-btn {
+            background: var(--bg);
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-light);
+            background: #eef4fa;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: var(--correct);
+            color: #155724;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: var(--wrong);
+            color: #721c24;
+        }
+
+        /* Sorting Game Styling */
+        .sorting-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .draggable-item {
+            background: var(--accent);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            text-align: center;
+            cursor: grab;
+            display: inline-block;
+            margin: 0 auto;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.16);
+        }
+
+        .drop-zones {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media(min-width: 600px) {
+            .drop-zones {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+
+        .drop-zone {
+            background: var(--bg);
+            border: 2px dashed var(--primary-light);
+            border-radius: 8px;
+            padding: 20px 10px;
+            text-align: center;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .drop-zone.hover {
+            background: #e3edf7;
+        }
+
+        .drop-zone h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        /* Controls & Feedback */
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            min-height: 30px;
+        }
+
+        .next-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            align-self: flex-end;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Completion Screen */
+        .completion-card {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .completion-card h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+
+        .restart-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Chapter III: Software Mastery</h1>
+        <p class="subtitle">Test your knowledge on System, Application & Specialized Software!</p>
+    </header>
+
+    <div class="dashboard">
+        <div class="stat-box">
+            <div class="value" id="score">0</div>
+            <div class="label">Score</div>
+        </div>
+        <div class="stat-box">
+            <div class="value" id="streak">0</div>
+            <div class="label">Streak</div>
+        </div>
+        <div class="stat-box">
+            <div class="value" id="progress">1/10</div>
+            <div class="label">Progress</div>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchMode('quiz')">Quiz Mode</button>
+            <button class="tab-btn" onclick="switchMode('sorter')">Category Sorter</button>
+        </div>
+
+        <div id="quiz-screen" class="screen active">
+            <div class="question-text" id="quiz-question">Loading question...</div>
+            <div class="options-grid" id="quiz-options"></div>
+            <div class="feedback" id="quiz-feedback"></div>
+            <button class="next-btn" id="quiz-next-btn" onclick="nextQuizQuestion()">Next Question</button>
+        </div>
+
+        <div id="sorter-screen" class="screen">
+            <p style="margin-bottom: 15px; font-weight: 500;">Drag and drop the software item into its correct classification!</p>
+            <div class="sorting-area">
+                <div id="drag-item" class="draggable-item" draggable="true" ondragstart="drag(event)">Software Item</div>
+                
+                <div class="drop-zones">
+                    <div class="drop-zone" ondrop="drop(event, 'System Software')" ondragover="allowDrop(event)" ondragenter="highlight(event)" ondragleave="unhighlight(event)">
+                        <h4>System Software</h4>
+                    </div>
+                    <div class="drop-zone" ondrop="drop(event, 'Application Software')" ondragover="allowDrop(event)" ondragenter="highlight(event)" ondragleave="unhighlight(event)">
+                        <h4>Application Software</h4>
+                    </div>
+                    <div class="drop-zone" ondrop="drop(event, 'Specialized Software')" ondragover="allowDrop(event)" ondragenter="highlight(event)" ondragleave="unhighlight(event)">
+                        <h4>Specialized Software</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="feedback" id="sorter-feedback"></div>
+            <button class="next-btn" id="sorter-next-btn" onclick="nextSorterItem()">Next Item</button>
+        </div>
+
+        <div id="completion-screen" class="screen">
+            <div class="completion-card">
+                <h2>🎉 Chapter Mastery Achieved!</h2>
+                <p>You have completed the Chapter III Software exercises.</p>
+                <br>
+                <p style="font-size: 1.2rem;">Final Score: <strong id="final-score" style="color: var(--primary);">0</strong></p>
+                <button class="restart-btn" onclick="resetGame()">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data derived from Chapter III: Software PDF
+        const quizData = [
+            {
+                question: "Which software category manages computer hardware and provides a platform for running application software?",
+                options: ["Application Software", "System Software", "Specialized Software", "Cloud Software"],
+                answer: "System Software"
+            },
+            {
+                question: "What type of system software boots the computer and manages resources like memory, CPU, and storage?",
+                options: ["Device Drivers", "Language Processors", "Operating Systems (OS)", "Firmware"],
+                answer: "Operating Systems (OS)"
+            },
+            {
+                question: "Programs that allow the OS to communicate with hardware like printers and graphics cards are called:",
+                options: ["Firmware", "Device Drivers", "Language Processors", "SaaS"],
+                answer: "Device Drivers"
+            },
+            {
+                question: "Which software provides access over the internet without requiring local installation?",
+                options: ["Cloud-Based Software (SaaS)", "Desktop Applications", "Embedded Systems", "Firmware"],
+                answer: "Cloud-Based Software (SaaS)"
+            },
+            {
+                question: "Which of these is an example of Enterprise Software according to the module?",
+                options: ["Instagram", "VS Code", "Salesforce / SAP", "MyFitnessPal"],
+                answer: "Salesforce / SAP"
+            },
+            {
+                question: "Compilers, interpreters, and IDEs (like VS Code) belong to which subcategory?",
+                options: ["System Software", "Programming Software", "Database Management Systems", "Artificial Intelligence"],
+                answer: "Programming Software"
+            },
+            {
+                question: "Software integrated directly into hardware devices like washing machines or automotive systems is known as:",
+                options: ["Simulation Software", "Firmware", "Embedded Systems", "Web Applications"],
+                answer: "Embedded Systems"
+            },
+            {
+                question: "What converts high-level programming languages (Java, C++, Python) into machine-readable code?",
+                options: ["Device Drivers", "Language Processors", "Operating Systems", "DBMS"],
+                answer: "Language Processors"
+            },
+            {
+                question: "Fixing vulnerabilities and protecting against malware fulfills which key objective of software updates?",
+                options: ["To enhance performance", "To fix bugs and errors", "To improve system security", "To maintain compatibility"],
+                answer: "To improve system security"
+            },
+            {
+                question: "Creating virtual models for training or experimentation in engineering and aviation is done using:",
+                options: ["AI Software", "Simulation Software", "Enterprise Software", "Device Drivers"],
+                answer: "Simulation Software"
+            }
+        ];
+
+        const sorterData = [
+            { name: "Windows / macOS / Linux", category: "System Software" },
+            { name: "Device Drivers", category: "System Software" },
+            { name: "Language Processors (Java, C++)", category: "System Software" },
+            { name: "Microsoft Word & Excel", category: "Application Software" },
+            { name: "Instagram & WhatsApp", category: "Application Software" },
+            { name: "Google Docs (Web App)", category: "Application Software" },
+            { name: "Salesforce / SAP (ERP)", category: "Application Software" },
+            { name: "VS Code / IntelliJ IDEA", category: "Specialized Software" },
+            { name: "MySQL / Oracle (DBMS)", category: "Specialized Software" },
+            { name: "Medical Device Software", category: "Specialized Software" }
+        ];
+
+        // Game State Variables
+        let currentMode = 'quiz';
+        let currentQuizIndex = 0;
+        let currentSorterIndex = 0;
+        let score = 0;
+        let streak = 0;
+
+        // Initialize Game
+        function initQuiz() {
+            const q = quizData[currentQuizIndex];
+            document.getElementById("quiz-question").innerText = q.question;
+            const optionsContainer = document.getElementById("quiz-options");
+            optionsContainer.innerHTML = "";
+            document.getElementById("quiz-feedback").innerText = "";
+            document.getElementById("quiz-next-btn").style.display = "none";
+
+            // Update Progress
+            document.getElementById("progress").innerText = `${currentQuizIndex + 1}/${quizData.length}`;
+
+            q.options.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                btn.onclick = () => selectQuizAnswer(btn, opt, q.answer);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectQuizAnswer(selectedBtn, selectedOpt, correctOpt) {
+            const buttons = document.querySelectorAll(".option-btn");
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedOpt === correctOpt) {
+                selectedBtn.classList.add("correct");
+                document.getElementById("quiz-feedback").innerText = "✨ Correct!";
+                document.getElementById("quiz-feedback").style.color = "var(--correct)";
+                score += 10 + (streak * 2);
+                streak++;
+            } else {
+                selectedBtn.classList.add("wrong");
+                document.getElementById("quiz-feedback").innerText = `❌ Incorrect! Correct answer: ${correctOpt}`;
+                document.getElementById("quiz-feedback").style.color = "var(--wrong)";
+                streak = 0;
+            }
+
+            updateDashboard();
+            document.getElementById("quiz-next-btn").style.display = "block";
+        }
+
+        function nextQuizQuestion() {
+            currentQuizIndex++;
+            if (currentQuizIndex < quizData.length) {
+                initQuiz();
+            } else {
+                showCompletionScreen();
+            }
+        }
+
+        // Sorter Logic
+        function initSorter() {
+            if (currentSorterIndex >= sorterData.length) {
+                showCompletionScreen();
+                return;
+            }
+            const item = sorterData[currentSorterIndex];
+            const dragElem = document.getElementById("drag-item");
+            dragElem.innerText = item.name;
+            document.getElementById("sorter-feedback").innerText = "";
+            document.getElementById("sorter-next-btn").style.display = "none";
+            document.getElementById("progress").innerText = `${currentSorterIndex + 1}/${sorterData.length}`;
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function highlight(ev) {
+            ev.currentTarget.classList.add("hover");
+        }
+
+        function unhighlight(ev) {
+            ev.currentTarget.classList.remove("hover");
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", sorterData[currentSorterIndex].category);
+        }
+
+        function drop(ev, targetCategory) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove("hover");
+
+            const correctCategory = sorterData[currentSorterIndex].category;
+
+            if (targetCategory === correctCategory) {
+                document.getElementById("sorter-feedback").innerText = `🎯 Correct! ${sorterData[currentSorterIndex].name} is ${correctCategory}.`;
+                document.getElementById("sorter-feedback").style.color = "var(--correct)";
+                score += 10 + (streak * 2);
+                streak++;
+                document.getElementById("sorter-next-btn").style.display = "block";
+            } else {
+                document.getElementById("sorter-feedback").innerText = `❌ Oops! It belongs in ${correctCategory}.`;
+                document.getElementById("sorter-feedback").style.color = "var(--wrong)";
+                streak = 0;
+                document.getElementById("sorter-next-btn").style.display = "block";
+            }
+
+            updateDashboard();
+        }
+
+        function nextSorterItem() {
+            currentSorterIndex++;
+            initSorter();
+        }
+
+        // General Navigation & Utility
+        function switchMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+            document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+
+            if (mode === 'quiz') {
+                document.querySelectorAll(".tab-btn")[0].classList.add("active");
+                document.getElementById("quiz-screen").classList.add("active");
+                initQuiz();
+            } else if (mode === 'sorter') {
+                document.querySelectorAll(".tab-btn")[1].classList.add("active");
+                document.getElementById("sorter-screen").classList.add("active");
+                initSorter();
+            }
+        }
+
+        function updateDashboard() {
+            document.getElementById("score").innerText = score;
+            document.getElementById("streak").innerText = streak;
+        }
+
+        function showCompletionScreen() {
+            document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+            document.getElementById("completion-screen").classList.add("active");
+            document.getElementById("final-score").innerText = score;
+        }
+
+        function resetGame() {
+            score = 0;
+            streak = 0;
+            currentQuizIndex = 0;
+            currentSorterIndex = 0;
+            updateDashboard();
+            switchMode('quiz');
+        }
+
+        // Run Quiz on Start
+        initQuiz();
+    </script>
+</body>
+</html>
